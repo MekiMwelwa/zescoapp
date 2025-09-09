@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZESCO Thermal Monitor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #FFD700; /* ZESCO Yellow */
+            --primary-dark: #E5C100;
+            --secondary: #0055a4; /* Blue as secondary */
+            --danger: #e63946;
+            --success: #2a9d8f;
+            --warning: #ff8800;
+            --dark: #212529;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --dark-bg: #1a1a1a;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 15px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--dark);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .main-content {
+            margin-top: 20px;
+        }
+
+        .camera-view {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--primary);
+        }
+
+        .temperature-overlay {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            border-left: 4px solid var(--primary);
+        }
+
+        .temp-value {
+            font-weight: bold;
+            margin-left: 5px;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .thermal-gradient {
+            height: 24px;
+            background: linear-gradient(to right, blue, cyan, green, yellow, orange, red);
+            border-radius: 6px;
+            margin: 15px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--primary);
+        }
+
+        .control-panel {
+            background: linear-gradient(to bottom, #ffffff, #f9f9f9);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--primary);
+        }
+
+        .transformer-select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+            margin-bottom: 18px;
+            font-size: 1rem;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            flex: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
+            color: var(--dark);
+            border: 1px solid var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to bottom, var(--secondary), #00458a);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(to bottom, var(--danger), #c1121f);
+            color: white;
+        }
+
+        .reading-list {
+            background: linear-gradient(to bottom, #ffffff, #f9f9f9);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: 1px solid var(--primary);
+        }
+
+        .reading-list h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .reading-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .reading-item:last-child {
+            border-bottom: none;
+        }
+
+        .temp-indicator {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .normal {
+            background-color: var(--success);
+        }
+
+        .warning {
+            background-color: var(--warning);
+        }
+
+        .critical {
+            background-color: var(--danger);
+        }
+
+        .tab-navigation {
+            display: flex;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--primary);
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 16px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
+            color: var(--dark);
+        }
+
+        .history-list {
+            background: linear-gradient(to bottom, #ffffff, #f9f9f9);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: 1px solid var(--primary);
+        }
+
+        .history-item {
+            display: flex;
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background-color: rgba(255, 215, 0, 0.1);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-temperature {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .gauge-container {
+            background: linear-gradient(to bottom, #ffffff, #f9f9f9);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid var(--primary);
+        }
+
+        .gauge {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .gauge-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--success) 0% 33%, 
+                var(--warning) 33% 66%, 
+                var(--danger) 66% 100%
+            );
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .gauge-needle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 80px;
+            background-color: var(--dark);
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 1s ease;
+        }
+
+        .gauge-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 22px;
+            height: 22px;
+            background-color: var(--dark);
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+        }
+
+        .settings-item {
+            display: flex;
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-item:hover {
+            background-color: rgba(255, 215, 0, 0.1);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
+            color: var(--dark);
+        }
+
+        .settings-content {
+            flex: 1;
+        }
+
+        .settings-arrow {
+            color: var(--gray);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .camera-view {
+                height: 250px;
+            }
+            
+            .tab {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 12px;
+            height: 12px;
+            background-color: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h3 i {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">ZESCO</div>
+            <div>Thermal Monitor</div>
+        </div>
+        <div class="nav-icon">
+            <i class="fas fa-bars"></i>
+            <div class="notification-dot"></div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tab-navigation">
+            <div class="tab active" data-tab="live-feed"><i class="fas fa-camera"></i> Live Feed</div>
+            <div class="tab" data-tab="history"><i class="fas fa-history"></i> History</div>
+            <div class="tab" data-tab="settings"><i class="fas fa-cog"></i> Settings</div>
+        </div>
+        
+        <!-- Live Feed Tab -->
+        <div id="live-feed" class="tab-content">
+            <div class="main-content">
+                <div class="camera-view">
+                    <div style="text-align: center; color: white; padding-top: 130px;">
+                        <i class="fas fa-thermal-camera" style="font-size: 3rem; margin-bottom: 15px; color: var(--primary);"></i>
+                        <p>Thermal Camera Feed</p>
+                    </div>
+                    <div class="temperature-overlay">
+                        <i class="fas fa-thermometer-half"></i> Current Temperature: <span class="temp-value">42.7°C</span>
+                    </div>
+                </div>
+                
+                <div class="thermal-gradient"></div>
+                
+                <div class="control-panel">
+                    <select class="transformer-select">
+                        <option>Select Transformer</option>
+                        <option>TRF-2024-001 - Lusaka West</option>
+                        <option>TRF-2024-002 - Kitwe Central</option>
+                        <option>TRF-2024-003 - Ndola Industrial</option>
+                    </select>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-camera"></i> Capture Reading
+                        </button>
+                        <button class="btn btn-secondary">
+                            <i class="fas fa-video"></i> Record Video
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="reading-list">
+                    <h3><i class="fas fa-temperature-high"></i> Temperature Readings</h3>
+                    <div class="reading-item">
+                        <div><span class="temp-indicator normal"></span> Phase A</div>
+                        <div>42.7°C</div>
+                    </div>
+                    <div class="reading-item">
+                        <div><span class="temp-indicator warning"></span> Phase B</div>
+                        <div>67.3°C</div>
+                    </div>
+                    <div class="reading-item">
+                        <div><span class="temp-indicator critical"></span> Phase C</div>
+                        <div>89.2°C</div>
+                    </div>
+                    <div class="reading-item">
+                        <div><span class="temp-indicator normal"></span> Oil Tank</div>
+                        <div>55.1°C</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-danger" style="width: 100%;">
+                        <i class="fas fa-exclamation-triangle"></i> Generate Report & Send Alert
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- History Tab -->
+        <div id="history" class="tab-content hidden">
+            <div class="main-content">
+                <h3><i class="fas fa-history"></i> Historical Readings</h3>
+                
+                <div class="history-list">
+                    <div class="history-item">
+                        <div class="history-icon" style="background-color: rgba(42, 157, 143, 0.2);">
+                            <i class="fas fa-thermometer-half" style="color: var(--success);"></i>
+                        </div>
+                        <div class="history-content">
+                            <div>12/08/2023 - 14:30</div>
+                            <div>TRF-2024-001 - Lusaka West</div>
+                        </div>
+                        <div class="history-temperature" style="color: var(--success);">42.7°C</div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon" style="background-color: rgba(255, 136, 0, 0.2);">
+                            <i class="fas fa-thermometer-half" style="color: var(--warning);"></i>
+                        </div>
+                        <div class="history-content">
+                            <div>11/08/2023 - 10:15</div>
+                            <div>TRF-2024-002 - Kitwe Central</div>
+                        </div>
+                        <div class="history-temperature" style="color: var(--warning);">67.3°C</div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon" style="background-color: rgba(230, 57, 70, 0.2);">
+                            <i class="fas fa-thermometer-full" style="color: var(--danger);"></i>
+                        </div>
+                        <div class="history-content">
+                            <div>10/08/2023 - 16:45</div>
+                            <div>TRF-2024-003 - Ndola Industrial</div>
+                        </div>
+                        <div class="history-temperature" style="color: var(--danger);">89.2°C</div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon" style="background-color: rgba(42, 157, 143, 0.2);">
+                            <i class="fas fa-thermometer-half" style="color: var(--success);"></i>
+                        </div>
+                        <div class="history-content">
+                            <div>09/08/2023 - 09:20</div>
+                            <div>TRF-2024-001 - Lusaka West</div>
+                        </div>
+                        <div class="history-temperature" style="color: var(--success);">48.5°C</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content hidden">
+            <div class="main-content">
+                <h3><i class="fas fa-cog"></i> Settings</h3>
+                
+                <div class="reading-list">
+                    <div class="settings-item">
+                        <div class="settings-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div class="settings-content">
+                            <div>Camera Settings</div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">Configure thermal camera parameters</div>
+                        </div>
+                        <div class="settings-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="settings-content">
+                            <div>Alert Thresholds</div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">Set temperature warning levels</div>
+                        </div>
+                        <div class="settings-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-icon">
+                            <i class="fas fa-cloud"></i>
+                        </div>
+                        <div class="settings-content">
+                            <div>Cloud Sync</div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">Configure data synchronization</div>
+                        </div>
+                        <div class="settings-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="settings-content">
+                            <div>Safety Protocols</div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">View safety guidelines</div>
+                        </div>
+                        <div class="settings-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-icon">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="settings-content">
+                            <div>Help & Support</div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">Get assistance with the app</div>
+                        </div>
+                        <div class="settings-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 20px;"><i class="fas fa-tachometer-alt"></i> Transformer Status</h3>
+                
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-circle">
+                            <div class="gauge-needle" id="gauge-needle"></div>
+                            <div class="gauge-center"></div>
+                        </div>
+                    </div>
+                    <div id="gauge-value" style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">67.3°C</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab navigation functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // Show the selected tab content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+        
+        // Simulate temperature updates
+        function updateTemperature() {
+            const tempElement = document.querySelector('.temp-value');
+            const gaugeNeedle = document.getElementById('gauge-needle');
+            const gaugeValue = document.getElementById('gauge-value');
+            
+            // Generate a random temperature between 40 and 95
+            const newTemp = (40 + Math.random() * 55).toFixed(1);
+            tempElement.textContent = newTemp + '°C';
+            gaugeValue.textContent = newTemp + '°C';
+            
+            // Calculate needle position (0° to 180° rotation)
+            // 0° = 40°C, 180° = 120°C
+            const needleRotation = Math.min(180, ((newTemp - 40) / 80) * 180);
+            gaugeNeedle.style.transform = `translateX(-50%) rotate(${needleRotation}deg)`;
+            
+            // Update gauge value color based on temperature
+            if (newTemp < 60) {
+                gaugeValue.style.color = 'var(--success)';
+            } else if (newTemp < 80) {
+                gaugeValue.style.color = 'var(--warning)';
+            } else {
+                gaugeValue.style.color = 'var(--danger)';
+            }
+            
+            // Update indicator colors based on temperature
+            const indicators = document.querySelectorAll('.temp-indicator');
+            indicators.forEach(indicator => {
+                // Remove all status classes
+                indicator.classList.remove('normal', 'warning', 'critical');
+                
+                // Add appropriate class based on random value
+                const rand = Math.random();
+                if (rand > 0.7) indicator.classList.add('warning');
+                else if (rand > 0.9) indicator.classList.add('critical');
+                else indicator.classList.add('normal');
+            });
+        }
+        
+        // Initialize temperature updates
+        setInterval(updateTemperature, 3000);
+        
+        // Initialize gauge on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTemperature();
+            
+            // Add click handlers for buttons
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                    
+                    // Special action for alert button
+                    if (this.classList.contains('btn-danger')) {
+                        alert('Report generated and alert sent to ZESCO maintenance team!');
+                    }
+                });
+            });
+            
+            // Add hover effect for settings items
+            document.querySelectorAll('.settings-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const text = this.querySelector('.settings-content div:first-child').textContent;
+                    alert(`Opening ${text}...`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
